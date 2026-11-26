@@ -10,12 +10,14 @@ script = ExtResource("1_room")
 
 [node name="LabRoom" parent="." instance=ExtResource("2_lab")]
 title = "ROOM 2: THE AND GATE"
-instructions = "An AND gate needs BOTH inputs ON.
-A OFF, B OFF  ->  light OFF
-A ON,  B OFF  ->  light OFF
-A OFF, B ON   ->  light OFF
-A ON,  B ON   ->  light ON
+instructions = "AND outputs 1 only when BOTH inputs are 1.
+1 = ON,  0 = OFF
 
+A  B  ->  OUT
+0  0  ->  0
+1  0  ->  0
+0  1  ->  0
+1  1  ->  1
 Turn the light ON to escape."
 
 [node name="Gate" parent="." instance=ExtResource("3_gate")]

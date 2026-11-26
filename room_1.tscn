@@ -11,10 +11,13 @@ script = ExtResource("1_room")
 [node name="LabRoom" parent="." instance=ExtResource("2_lab")]
 title = "ROOM 1: THE NOT GATE"
 instructions = "A NOT gate flips its input.
-Switch ON   ->  light OFF
-Switch OFF  ->  light ON
+1 = ON,  0 = OFF
 
-The door opens when the light is ON.
+A  ->  OUT
+1  ->  0
+0  ->  1
+
+The door opens when the light is ON (1).
 Turn the light ON to escape."
 
 [node name="Gate" parent="." instance=ExtResource("3_gate")]
