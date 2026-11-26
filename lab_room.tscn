@@ -102,6 +102,14 @@ size = Vector3(1.4, 0.02, 0.02)
 material = SubResource("Mat_panel")
 size = Vector3(1.1, 0.75, 0.03)
 
+[sub_resource type="StandardMaterial3D" id="Mat_void"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="Box_void"]
+material = SubResource("Mat_void")
+size = Vector3(1.4, 2.4, 1.2)
+
 [node name="LabRoom" type="Node3D"]
 script = ExtResource("1_labroom")
 
@@ -241,3 +249,7 @@ font_size = 32
 outline_size = 0
 autowrap_mode = 3
 width = 650.0
+
+[node name="DoorwayVoid" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -3.35)
+mesh = SubResource("Box_void")
