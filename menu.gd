@@ -1,8 +1,19 @@
 extends Node3D
 
+# MAIN MENU: LEARN or ESCAPE, and if ESCAPE, then EASY / MEDIUM / HARD.
+# It only shows buttons and emits 'chosen'. game.gd decides what happens next.
+
 # Sent to game.gd. choice is "learn" or "escape".
 # difficulty is "EASY", "MEDIUM" or "HARD" (empty for learn).
 signal chosen(choice: String, difficulty: String)
+# Sent to game.gd when the MUSIC button is pressed.
+signal music_changed(on: bool)
+
+# SETTINGS: two on/off switches at the far corners of the desk.
+# Green = on, red = off. They are saved, so they stay set next time you play.
+const SAVE_PATH := "user://best_score.cfg"
+var music_on := true
+var voice_on := true
 
 var step := 0
 
@@ -16,6 +27,9 @@ func _ready() -> void:
 	$HardButton.switched.connect(_on_difficulty.bind("HARD"))
 	$LabRoom/Clock.modulate = Color(0.4, 0.9, 1)
 	$LabRoom/Clock.text = "LOGIC ESCAPE XR"
+	_load_settings()
+	$MusicButton.switched.connect(_on_music_pressed)
+	$VoiceButton.switched.connect(_on_voice_pressed)
 	_show_step(1)
 
 # Step 1 = LEARN / ESCAPE.  Step 2 = EASY / MEDIUM / HARD.  Step 0 = nothing (already chosen).
@@ -61,3 +75,33 @@ func _on_difficulty(choice: String) -> void:
 		return
 	_show_step(0)
 	chosen.emit("escape", choice)
+
+
+# ---------- settings ----------
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) == OK:
+		music_on = config.get_value("settings", "music", true)
+		voice_on = config.get_value("settings", "voice", true)
+	$MusicButton.set_state(music_on)
+	$VoiceButton.set_state(voice_on)
+	Narrator.enabled = voice_on
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)  # keep the best score and saved mistakes already in there
+	config.set_value("settings", "music", music_on)
+	config.set_value("settings", "voice", voice_on)
+	config.save(SAVE_PATH)
+
+# The switch has already flipped itself, so we just read its new state.
+func _on_music_pressed() -> void:
+	music_on = $MusicButton.is_on
+	_save_settings()
+	music_changed.emit(music_on)
+
+func _on_voice_pressed() -> void:
+	voice_on = $VoiceButton.is_on
+	Narrator.enabled = voice_on
+	_save_settings()

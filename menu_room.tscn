@@ -71,3 +71,23 @@ pixel_size = 0.0015
 modulate = Color(1, 0.25, 0.2, 1)
 text = "HARD"
 font_size = 56
+
+[node name="MusicButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.95, -0.9)
+
+[node name="MusicLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.06, -0.9)
+pixel_size = 0.0012
+modulate = Color(0.75, 0.75, 0.8, 1)
+text = "MUSIC"
+font_size = 40
+
+[node name="VoiceButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.95, -0.9)
+
+[node name="VoiceLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.06, -0.9)
+pixel_size = 0.0012
+modulate = Color(0.75, 0.75, 0.8, 1)
+text = "VOICE"
+font_size = 40
