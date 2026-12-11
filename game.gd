@@ -1,5 +1,11 @@
 extends Node3D
 
+# GAME: the boss script on the main scene.
+# All rooms sit side by side in main.tscn. This script moves the player (XROrigin3D)
+# from room to room, fading the screen to black during the move.
+# It listens to the menu's 'chosen', each training room's 'solved' and the lab's signals,
+# and it owns the music and the MENU button that follows the player.
+
 @onready var player = $XROrigin3D
 @onready var camera = $XROrigin3D/XRCamera3D
 @onready var menu = $Menu
@@ -39,6 +45,8 @@ func _ready() -> void:
 	music.finished.connect(music.play)  # when the song ends, start it again (loop)
 	lab.solved.connect(_play_music.bind(CALM_MUSIC))
 	lab.started.connect(_play_music.bind(TENSE_MUSIC))
+	menu.music_changed.connect(_set_music_on)
+	_set_music_on(menu.music_on)  # the menu already loaded the saved setting
 	_play_music(CALM_MUSIC)
 	_make_quit_button()
 	_show_quit_button(false)
@@ -112,6 +120,8 @@ func _move_to(place: Node3D) -> void:
 	player.global_position = place.global_position
 
 # Fade to black, move, fade back in.
+# Fade out, move the player, wait a moment, fade back in.
+# await pauses this function until the fade has finished, without freezing the game.
 func _travel_to(place: Node3D) -> void:
 	await _fade(1.0, 0.4)
 	_move_to(place)
@@ -126,6 +136,10 @@ func _on_menu_choice(choice: String, chosen_difficulty: String) -> void:
 	else:
 		difficulty = chosen_difficulty
 		_start_lab()
+
+# Music off = turn the volume right down; the song keeps its place underneath.
+func _set_music_on(on: bool) -> void:
+	music.volume_db = -14.0 if on else -80.0
 
 func _play_music(song: AudioStream) -> void:
 	if music.stream == song and music.playing:
