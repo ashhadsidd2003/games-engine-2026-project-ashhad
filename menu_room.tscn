@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://lab_room.tscn" id="2_lab"]
+[ext_resource type="PackedScene" path="res://switch.tscn" id="3_switch"]
+
+[node name="Menu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="LabRoom" parent="." instance=ExtResource("2_lab")]
+title = "LOGIC ESCAPE XR"
+instructions = "You wake up inside a sealed logic lab.
+The only way out: master the logic gates.
+
+LEARN: 6 training rooms, one gate each,
+then the escape challenge.
+
+ESCAPE: go straight to the lockdown.
+5 minutes, 3 lives. Wrong answers cost
+a life and time. Restore 3 power cells
+to open the exit.
+
+Press a button with your finger."
+accent_color = Color(0.5, 0.7, 1, 1)
+
+[node name="LearnButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -0.25, 1.0, -0.62)
+
+[node name="EscapeButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.25, 1.0, -0.62)
+
+[node name="LearnLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.13, -0.62)
+pixel_size = 0.0015
+text = "LEARN"
+font_size = 64
+
+[node name="EscapeLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.13, -0.62)
+pixel_size = 0.0015
+modulate = Color(1, 0.4, 0.3, 1)
+text = "ESCAPE"
+font_size = 64
+
+[node name="EasyButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -0.3, 1.0, -0.62)
+
+[node name="EasyLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.13, -0.62)
+pixel_size = 0.0015
+modulate = Color(0.3, 1, 0.4, 1)
+text = "EASY"
+font_size = 56
+
+[node name="MediumButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.0, 1.0, -0.62)
+
+[node name="MediumLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.13, -0.62)
+pixel_size = 0.0015
+modulate = Color(1, 0.85, 0.2, 1)
+text = "MEDIUM"
+font_size = 56
+
+[node name="HardButton" parent="." instance=ExtResource("3_switch")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.3, 1.0, -0.62)
+
+[node name="HardLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.13, -0.62)
+pixel_size = 0.0015
+modulate = Color(1, 0.25, 0.2, 1)
+text = "HARD"
+font_size = 56
