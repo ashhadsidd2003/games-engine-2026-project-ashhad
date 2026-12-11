@@ -39,6 +39,11 @@ func _ready() -> void:
 	menu.chosen.connect(_on_menu_choice)
 	lab.menu_requested.connect(_on_menu_requested)
 	_make_fade_screen()
+	# Recenter again whenever the headset is put back on or the player recenters.
+	var xr = XRServer.find_interface("OpenXR")
+	if xr:
+		xr.pose_recentered.connect(_recenter)
+		xr.session_focussed.connect(_recenter)
 	music = AudioStreamPlayer.new()
 	music.volume_db = -14.0
 	add_child(music)
@@ -118,6 +123,13 @@ func _fade(to_alpha: float, seconds: float) -> void:
 
 func _move_to(place: Node3D) -> void:
 	player.global_position = place.global_position
+	_recenter()
+
+# Put the player back in the middle of the room, facing the desk, wherever
+# they physically are. Without this, the headset's own idea of "the middle"
+# (where it was switched on) can leave you in a corner or outside the room.
+func _recenter() -> void:
+	XRServer.center_on_hmd(XRServer.RESET_BUT_KEEP_TILT, true)
 
 # Fade to black, move, fade back in.
 # Fade out, move the player, wait a moment, fade back in.
