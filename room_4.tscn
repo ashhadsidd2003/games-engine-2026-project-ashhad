@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://puzzle_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://lab_room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://circuit_view.gd" id="3_view"]
+[ext_resource type="PackedScene" path="res://switch.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://door.tscn" id="5_door"]
+[ext_resource type="AudioStream" path="res://sounds/correct.wav" id="6_correct"]
+[ext_resource type="AudioStream" path="res://sounds/wrong.wav" id="7_wrong"]
+[ext_resource type="AudioStream" path="res://sounds/beep.wav" id="8_beep"]
+
+[sub_resource type="CylinderMesh" id="Cell_mesh"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.4
+
+[node name="Room4" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="LabRoom" parent="." instance=ExtResource("2_room")]
+title = "PUZZLE LAB"
+instructions = "The final room.
+Solve circuits to escape."
+accent_color = Color(1, 0.2, 0.15, 1)
+
+[node name="CircuitView" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.85)
+script = ExtResource("3_view")
+
+[node name="AnswerOne" parent="." instance=ExtResource("4_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.95, -0.62)
+
+[node name="AnswerZero" parent="." instance=ExtResource("4_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.95, -0.62)
+
+[node name="LabelOne" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.04, -0.62)
+pixel_size = 0.002
+text = "1"
+font_size = 48
+
+[node name="LabelZero" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.04, -0.62)
+pixel_size = 0.002
+text = "0"
+font_size = 48
+
+[node name="Door" parent="." instance=ExtResource("5_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.66)
+
+[node name="CorrectSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_correct")
+
+[node name="WrongSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_wrong")
+
+[node name="PowerCells" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.1, -1.8)
+
+[node name="Cell1" type="MeshInstance3D" parent="PowerCells"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
+mesh = SubResource("Cell_mesh")
+
+[node name="Cell2" type="MeshInstance3D" parent="PowerCells"]
+mesh = SubResource("Cell_mesh")
+
+[node name="Cell3" type="MeshInstance3D" parent="PowerCells"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+mesh = SubResource("Cell_mesh")
+
+[node name="PowerLabel" type="Label3D" parent="PowerCells"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+pixel_size = 0.002
+modulate = Color(1, 0.8, 0.3, 1)
+text = "POWER"
+font_size = 48
+
+[node name="BeepSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_beep")
+
+[node name="RetryButton" parent="." instance=ExtResource("4_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.95, -0.62)
+
+[node name="MenuButton" parent="." instance=ExtResource("4_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.95, -0.62)
+
+[node name="RetryLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.04, -0.62)
+pixel_size = 0.0015
+text = "RETRY"
+font_size = 48
+
+[node name="MenuLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.04, -0.62)
+pixel_size = 0.0015
+text = "MENU"
+font_size = 48
+
+[node name="HintButton" parent="." instance=ExtResource("4_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.95, -0.9)
+
+[node name="HintLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.06, -0.9)
+pixel_size = 0.0015
+modulate = Color(1, 0.85, 0.3, 1)
+text = "HINT -10s"
+font_size = 40
