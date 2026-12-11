@@ -2,16 +2,19 @@
 
 [ext_resource type="Script" path="res://room.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://lab_room.tscn" id="2_lab"]
-[ext_resource type="PackedScene" path="res://gate.tscn" id="3_gate"]
+[ext_resource type="Script" path="res://circuit_view.gd" id="3_view"]
 [ext_resource type="PackedScene" path="res://door.tscn" id="4_door"]
 
 [node name="Room3" type="Node3D"]
 script = ExtResource("1_room")
+gate_type = "OR"
+start_switches = [false, false]
+voice_line = "Room three. The OR gate needs at least one input on."
+target_output = true
 
 [node name="LabRoom" parent="." instance=ExtResource("2_lab")]
-title = "ROOM 3: THE OR GATE"
+title = "ROOM 3: OR"
 instructions = "OR outputs 1 when AT LEAST ONE input is 1.
-1 = ON,  0 = OFF
 
 A  B  ->  OUT
 0  0  ->  0
@@ -19,10 +22,11 @@ A  B  ->  OUT
 0  1  ->  1
 1  1  ->  1
 Turn the light ON to escape."
+accent_color = Color(0.7, 0.4, 1, 1)
 
-[node name="Gate" parent="." instance=ExtResource("3_gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.8)
-gate_type = 1
+[node name="CircuitView" type="Node3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 1.2, -0.75)
+script = ExtResource("3_view")
 
 [node name="Door" parent="." instance=ExtResource("4_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.66)

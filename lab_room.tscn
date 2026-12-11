@@ -253,3 +253,11 @@ width = 650.0
 [node name="DoorwayVoid" type="MeshInstance3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -3.35)
 mesh = SubResource("Box_void")
+
+[node name="Clock" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -2.49)
+pixel_size = 0.0022
+modulate = Color(1, 0.2, 0.15, 1)
+text = ""
+font_size = 64
+outline_size = 8

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://lab_room.tscn" id="2_lab"]
+[ext_resource type="Script" path="res://circuit_view.gd" id="3_view"]
+[ext_resource type="PackedScene" path="res://door.tscn" id="4_door"]
+
+[node name="RoomNOR" type="Node3D"]
+script = ExtResource("1_room")
+gate_type = "NOR"
+start_switches = [true, false]
+voice_line = "Room six. NOR is on only when both inputs are off. This is the last training room."
+target_output = true
+
+[node name="LabRoom" parent="." instance=ExtResource("2_lab")]
+title = "ROOM 6: NOR"
+instructions = "NOR means NOT OR: the opposite of OR.
+It outputs 1 only when BOTH inputs are 0.
+
+A  B  ->  OUT
+0  0  ->  1
+1  0  ->  0
+0  1  ->  0
+1  1  ->  0
+Turn the light ON to finish training."
+accent_color = Color(1, 0.9, 0.2, 1)
+
+[node name="CircuitView" type="Node3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 1.2, -0.75)
+script = ExtResource("3_view")
+
+[node name="Door" parent="." instance=ExtResource("4_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.66)
