@@ -1,7 +1,12 @@
 extends Node3D
 
+# DOOR: a metal slab that slides up when a room is solved.
+# room.gd and puzzle_lab.gd call open() and close(). The door doesn't decide anything itself.
+
 var is_open := false
 
+# create_tween() is built into Godot: it changes a value smoothly over time.
+# Here it moves the slab from height 1 to height 3 in 1 second.
 func open() -> void:
 	if is_open:
 		return
