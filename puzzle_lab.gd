@@ -1,5 +1,10 @@
 extends Node3D
 
+# ESCAPE ROOM (Puzzle Lab): the timed challenge.
+# Runs rounds of Predict, Light it up and Truth table puzzles from puzzle_brain.gd,
+# shows them with circuit_view.gd, and handles lives, timer, score, hints, power cells,
+# mistake review, game over and escape. game.gd calls start(difficulty) to begin.
+
 signal solved
 signal menu_requested
 signal started
@@ -38,6 +43,11 @@ var hint_used := false
 var hint_text := ""
 var warned := false
 var hint_armed := false
+# Mistake review: puzzles you got wrong are saved and come back in later runs.
+const MAX_SAVED_MISTAKES := 10
+var review_index := -1  # which saved mistake is on screen now (-1 = a new puzzle)
+var review_note := ""   # what the player answered last time, shown during review
+var your_answer := ""   # what the player answered just now, saved with a mistake
 
 @onready var circuit_view = $CircuitView
 @onready var answer_one = $AnswerOne
@@ -74,6 +84,7 @@ func _ready() -> void:
 	_set_hint_button(false)
 	_update_power_cells()
 
+# Reset everything for a new run with the chosen difficulty's settings.
 func start(chosen_difficulty: String = "") -> void:
 	if chosen_difficulty != "":
 		difficulty = chosen_difficulty
@@ -97,6 +108,8 @@ func start(chosen_difficulty: String = "") -> void:
 	Narrator.say("Warning. Lockdown initiated. Restore three power cells to open the exit. You have " + str(int(time_left / 60)) + " minutes.")
 	_next_puzzle()
 
+# _process is called by Godot every frame (about 72 times a second on the Quest).
+# delta = seconds since the last frame, so the clock counts down in real time.
 func _process(delta: float) -> void:
 	if not running:
 		return
@@ -119,6 +132,7 @@ func _process(delta: float) -> void:
 
 # ---------- starting a round ----------
 
+# Rounds go Predict, Light it up, Truth table, Predict, ... using round_number % 3.
 func _next_puzzle() -> void:
 	if not running:
 		return
@@ -136,7 +150,9 @@ func _next_puzzle() -> void:
 
 func _start_predict() -> void:
 	mode = "PREDICT"
-	puzzle = brain.make_predict_puzzle(level)
+	puzzle = _take_mistake("PREDICT")
+	if puzzle.is_empty():
+		puzzle = brain.make_predict_puzzle(level)
 	circuit_view.show_circuit(puzzle["circuit"], puzzle["switches"], false, false)
 	_set_answer_buttons(true)
 	waiting = true
@@ -144,7 +160,9 @@ func _start_predict() -> void:
 
 func _start_light_it_up() -> void:
 	mode = "LIGHT"
-	puzzle = brain.make_light_puzzle(level)
+	puzzle = _take_mistake("LIGHT")
+	if puzzle.is_empty():
+		puzzle = brain.make_light_puzzle(level)
 	flips_left = puzzle["max_flips"] + settings["extra_flips"]
 	circuit_view.show_circuit(puzzle["circuit"], puzzle["switches"], true, true)
 	_set_answer_buttons(false)
@@ -156,7 +174,9 @@ func _show_light_text() -> void:
 
 func _start_table() -> void:
 	mode = "TABLE"
-	puzzle = brain.make_table_puzzle(level)
+	puzzle = _take_mistake("TABLE")
+	if puzzle.is_empty():
+		puzzle = brain.make_table_puzzle(level)
 	table_step = 0
 	circuit_view.show_circuit(puzzle["circuit"], [false, false], false, false)
 	_set_answer_buttons(true)
@@ -178,6 +198,7 @@ func _show_table_text(note: String) -> void:
 
 # ---------- the player's moves ----------
 
+# The 1 or 0 button was pressed (true = 1, false = 0).
 func _on_answer(player_says: bool) -> void:
 	if not running or not waiting:
 		return
@@ -192,6 +213,7 @@ func _on_answer(player_says: bool) -> void:
 	if player_says == puzzle["answer"]:
 		_correct(steps)
 	else:
+		your_answer = "you pressed " + ("1" if player_says else "0")
 		_wrong("Work through it gate by gate:\n" + steps)
 
 func _on_table_answer(player_says: bool) -> void:
@@ -210,6 +232,7 @@ func _on_table_answer(player_says: bool) -> void:
 			_show_table_text("\nRight! Now the next one.")
 	else:
 		waiting = false
+		your_answer = "for " + brain.switches_text(row) + " you pressed " + ("1" if player_says else "0")
 		_wrong("That row works like this:\n" + steps)
 
 # First tap asks "are you sure?", a second tap within 3 seconds gives the hint.
@@ -263,6 +286,7 @@ func _on_circuit_switch_flipped() -> void:
 		waiting = false
 		circuit_view.lock()
 		var solution: Array = puzzle["solution"]
+		your_answer = "you ended with " + brain.switches_text(circuit_view.switch_values)
 		_wrong("Out of flips. One way to do it:\n" + brain.switches_text(solution) + "\n" + brain.explain(puzzle["circuit"]["root"], solution))
 	else:
 		_show_light_text()
@@ -270,7 +294,11 @@ func _on_circuit_switch_flipped() -> void:
 
 # ---------- results ----------
 
+# Right answer: points, +10 seconds, and every few in a row restores a power cell.
 func _correct(steps: String) -> void:
+	if review_index >= 0:
+		_remove_mistake(review_index)
+		steps = "You fixed an old mistake!\n\n" + steps
 	streak += 1
 	var points: int = 100 * level * streak * settings["score_x"]
 	score += points
@@ -291,7 +319,11 @@ func _correct(steps: String) -> void:
 		return
 	_wait_then_next(5.0)
 
+# Wrong answer: lose a life and time, save the mistake for review, maybe game over.
 func _wrong(message: String) -> void:
+	if review_index < 0:
+		_save_mistake()
+		message += "\n\n(Saved: this puzzle will come back for review.)"
 	streak = 0
 	lives -= 1
 	time_left -= settings["penalty"]
@@ -308,6 +340,7 @@ func _wrong(message: String) -> void:
 		return
 	_wait_then_next(8.0)
 
+# run_id stops an old timer from starting a puzzle after the player pressed Retry.
 func _wait_then_next(seconds: float) -> void:
 	var my_run := run_id
 	await get_tree().create_timer(seconds).timeout
@@ -328,7 +361,7 @@ func _game_over(reason: String) -> void:
 	Narrator.say("System failure. The lab is sealed.")
 	$WrongSound.play()
 	title_label.text = "GAME OVER"
-	text_label.text = reason + "\nThe lab has sealed itself.\n\nScore: " + str(score) + "\nBest score: " + str(_best_score()) + "\n\nPress RETRY to try again,\nor MENU to go back."
+	text_label.text = reason + "\nThe lab has sealed itself.\n\nScore: " + str(score) + "\nBest score: " + str(_best_score()) + "\nMistakes saved for review: " + str(_load_mistakes().size()) + "\n\nPress RETRY to try again,\nor MENU to go back."
 	_set_end_buttons(true)
 
 func _escape() -> void:
@@ -375,6 +408,51 @@ func _on_menu() -> void:
 	menu_requested.emit()
 
 
+# ---------- mistake review ----------
+# Saved mistakes live in the same save file as the best score, as a list of
+# {"mode": "PREDICT"/"LIGHT"/"TABLE", "puzzle": the whole puzzle Dictionary}.
+
+func _load_mistakes() -> Array:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return []
+	return config.get_value("review", "mistakes", [])
+
+func _store_mistakes(mistakes: Array) -> void:
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)  # keep the best score that is already in there
+	config.set_value("review", "mistakes", mistakes)
+	config.save(SAVE_PATH)
+
+# Half the time, if there is a saved mistake of this puzzle type, bring it back.
+func _take_mistake(puzzle_mode: String) -> Dictionary:
+	review_index = -1
+	review_note = ""
+	var mistakes := _load_mistakes()
+	if randf() < 0.5:
+		return {}
+	for i in range(mistakes.size()):
+		if mistakes[i]["mode"] == puzzle_mode:
+			review_index = i
+			review_note = mistakes[i].get("answer", "")
+			return mistakes[i]["puzzle"].duplicate(true)
+	return {}
+
+func _save_mistake() -> void:
+	var mistakes := _load_mistakes()
+	mistakes.append({"mode": mode, "puzzle": puzzle.duplicate(true), "answer": your_answer})
+	while mistakes.size() > MAX_SAVED_MISTAKES:
+		mistakes.pop_front()  # forget the oldest one
+	_store_mistakes(mistakes)
+
+func _remove_mistake(index: int) -> void:
+	var mistakes := _load_mistakes()
+	if index < mistakes.size():
+		mistakes.remove_at(index)
+		_store_mistakes(mistakes)
+	review_index = -1
+
+
 # ---------- saving the best score ----------
 
 func _best_score() -> int:
@@ -386,6 +464,7 @@ func _best_score() -> int:
 func _save_best(new_score: int) -> int:
 	var best: int = max(new_score, _best_score())
 	var config := ConfigFile.new()
+	config.load(SAVE_PATH)  # keep the saved mistakes that are already in there
 	config.set_value("scores", "best", best)
 	config.save(SAVE_PATH)
 	return best
@@ -444,4 +523,9 @@ func _reset_hint_label() -> void:
 
 func _show(message: String) -> void:
 	title_label.text = difficulty + "  LEVEL " + str(level) + "   LIVES " + str(lives) + "   SCORE " + str(score)
+	if review_index >= 0 and waiting:
+		var header := "REVIEW: you got this one wrong before!"
+		if review_note != "":
+			header += "\nLast time " + review_note + "."
+		message = header + "\n\n" + message
 	text_label.text = message
