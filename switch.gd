@@ -1,5 +1,10 @@
 extends Area3D
 
+# SWITCH: a button you press with your finger.
+# It is an Area3D (built into Godot): an invisible box that notices when another box enters it.
+# The fingertips (from the lecturer's hand kit) are in the group 'finger_tip'.
+# When a fingertip enters, the switch flips ON/OFF, clicks, animates, and emits 'switched'.
+
 signal switched
 
 # How long the switch ignores fingers after it appears or is reset (seconds).
