@@ -1,6 +1,12 @@
 class_name PuzzleBrain
 extends RefCounted
 
+# PUZZLE BRAIN: makes random circuits and works out their answers. No 3D at all, pure logic.
+# A circuit is a TREE stored as nested Dictionaries:
+#   a switch is {type: SWITCH, index: 0}
+#   a gate is   {type: AND, inputs: [ <another node>, <another node> ]}
+# RefCounted means it's a plain object, not something placed in the 3D world.
+
 const MAX_SWITCHES := 4
 const STOP_EARLY_CHANCE := 0.33
 const BASIC_GATES := ["AND", "OR", "NOT"]
@@ -22,6 +28,8 @@ var _gates: Array = BASIC_GATES
 
 # ---------- building a random circuit ----------
 
+# GENERATE AND TEST: keep building random trees until one has at most 4 switches
+# and enough gates for this level.
 func make_circuit(max_depth: int, min_gates: int, gates: Array = BASIC_GATES) -> Dictionary:
 	_gates = gates
 	while true:
@@ -32,6 +40,10 @@ func make_circuit(max_depth: int, min_gates: int, gates: Array = BASIC_GATES) ->
 			return {"root": root, "switch_count": _switch_count}
 	return {}
 
+# RECURSIVE: a node is either a switch (stop) or a gate whose inputs are built
+# by calling _build again with one less depth. The random 'stop early' roll
+# makes lopsided circuits like OR(AND(A, B), C) instead of perfectly even ones.
+# NOT straight into NOT is rerolled because it would cancel itself out.
 func _build(depth: int, is_top: bool, parent_gate: String) -> Dictionary:
 	if depth == 0 or (not is_top and randf() < STOP_EARLY_CHANCE):
 		var switch_node := {"type": "SWITCH", "index": _switch_count}
@@ -50,6 +62,8 @@ func _build(depth: int, is_top: bool, parent_gate: String) -> Dictionary:
 
 # ---------- working out the answer ----------
 
+# RECURSIVE: a switch gives its value; a gate works out its inputs first,
+# then combines them with its rule.
 func evaluate(node: Dictionary, switches: Array) -> bool:
 	match node["type"]:
 		"SWITCH":
@@ -91,6 +105,8 @@ func min_flips_for_level(level: int) -> int:
 		return 1
 	return 2
 
+# Pick ON or OFF at random first, then find switch settings that give it,
+# so the right answer is 1 half the time and 0 half the time.
 func make_predict_puzzle(level: int) -> Dictionary:
 	var circuit := make_circuit(depth_for_level(level), min_gates_for_level(level), gates_for_level(level))
 	var wanted_answer := randf() < 0.5
@@ -99,6 +115,8 @@ func make_predict_puzzle(level: int) -> Dictionary:
 		switches = _random_switches(circuit["switch_count"])
 	return {"circuit": circuit, "switches": switches, "answer": wanted_answer}
 
+# Start with the light OFF. Try every switch combination (at most 16) to find
+# the fewest flips that light it. That number becomes the flip limit.
 func make_light_puzzle(level: int) -> Dictionary:
 	while true:
 		var circuit := make_circuit(depth_for_level(level), min_gates_for_level(level), gates_for_level(level))
@@ -119,6 +137,7 @@ func make_light_puzzle(level: int) -> Dictionary:
 	return {}
 
 
+# A 2-switch circuit, its 4-row truth table, and 2 rows hidden for the player.
 func make_table_puzzle(level: int) -> Dictionary:
 	var min_gates: int = min(min_gates_for_level(level), 2)
 	while true:
@@ -155,6 +174,7 @@ func _collect_gates(node: Dictionary, found: Array) -> void:
 	for input in node["inputs"]:
 		_collect_gates(input, found)
 
+# Used by the hint: the winning switch setting closest to where the player is now.
 func nearest_solution(root: Dictionary, current: Array) -> Array:
 	var best: Array = []
 	var best_flips := 999
@@ -169,6 +189,8 @@ func nearest_solution(root: Dictionary, current: Array) -> Array:
 
 # ---------- helpers ----------
 
+# Every ON/OFF setting for 'count' switches, by counting in binary:
+# 0 = 00, 1 = 01, 2 = 10, 3 = 11. Bit i of the number is switch i.
 func all_combinations(count: int) -> Array:
 	var result := []
 	for number in range(1 << count):
@@ -205,6 +227,7 @@ func switches_text(switches: Array) -> String:
 		parts.append(LETTERS[i] + "=" + ("1" if switches[i] else "0"))
 	return " ".join(parts)
 
+# Writes the working gate by gate, e.g. 'AND(1, 0) = 0', for the feedback screen.
 func explain(node: Dictionary, switches: Array) -> String:
 	var lines := []
 	_explain_into(node, switches, lines)
