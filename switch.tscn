@@ -1,9 +1,21 @@
 [gd_scene format=3 uid="uid://b3jfvfptrviq0"]
 
 [ext_resource type="Script" uid="uid://72r5t3f6vgpc" path="res://switch.gd" id="1_it01i"]
+[ext_resource type="AudioStream" path="res://sounds/click.wav" id="2_click"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_mjj02"]
-size = Vector3(0.1, 0.1, 0.05)
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.035
+bottom_radius = 0.04
+height = 0.035
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.16, 0.18, 0.22, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = SubResource("Mat_base")
+size = Vector3(0.11, 0.11, 0.015)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mjj02"]
 size = Vector3(0.1, 0.1, 0.05)
@@ -11,8 +23,16 @@ size = Vector3(0.1, 0.1, 0.05)
 [node name="Switch" type="Area3D" unique_id=1327372113]
 script = ExtResource("1_it01i")
 
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.022)
+mesh = SubResource("BoxMesh_base")
+
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1008622983]
-mesh = SubResource("BoxMesh_mjj02")
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_cap")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1682293572]
 shape = SubResource("BoxShape3D_mjj02")
+
+[node name="Click" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_click")
