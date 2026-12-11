@@ -1,20 +1,26 @@
 # Logic Escape XR
 
-**Student:** Muhammad Ashhad Siddiqui (individual project)
-**Module:** Games Engines 1 / eXtended Reality, TU Dublin, 2026
-**Engine:** Godot 4.7, Meta Quest 3 (hand tracking)
+Name: Muhammad Ashhad Siddiqui (individual project)
 
-**Video:** https://youtu.be/a-fJPTI_KEs
+Student Number: D23124786
 
----
+Class Group: TU856/4
 
-## What it is
+Module: Games Engines 1 / eXtended Reality, TU Dublin, 2026
+
+Engine: Godot 4.7, Meta Quest 3 (hand tracking)
+
+Video:
+
+[![YouTube](http://img.youtube.com/vi/a-fJPTI_KEs/0.jpg)](https://www.youtube.com/watch?v=a-fJPTI_KEs)
+
+# Description of the project
 
 Logic Escape XR is a VR escape room that teaches **logic gates**. You wake up trapped in a sealed lab. To get out you must first learn the six basic gates, then beat a lockdown challenge of endless, randomly generated circuit puzzles before the timer runs out.
 
 The goal is for the player to understand **NOT, AND, OR, XOR, NAND and NOR**, read and complete truth tables, and work out what a multi-gate circuit does: the same skills that exam questions on logic circuits test.
 
-## How to play
+# Instructions for use
 
 - Put on the Quest 3 and use your **hands**. No controllers needed.
 - **Press a button** by poking it with your index finger. It clicks, sinks in and changes colour: **green = 1 (ON), red = 0 (OFF)**.
@@ -78,9 +84,9 @@ After every answer the wires light up green where they carry a 1, and the screen
 - **Sound:** clicks, door, correct/wrong sounds, a warning beep, a robotic "lab computer" narrator voice, a calm music track for the menu and training, and a tense track for the escape.
 - Playable **sitting down**: everything is within reach from one spot.
 
-## How it works
+# How it works
 
-### Scenes and scripts
+## Scenes and scripts
 
 | Piece | Files | Job |
 |---|---|---|
@@ -92,11 +98,11 @@ After every answer the wires light up green where they carry a 1, and the screen
 | Training room | `room_1/2/3.tscn`, `room_xor/nand/nor.tscn`, `room.gd` | Lab room + circuit + door. Opens the door when the light matches the target. Emits `solved`. |
 | Puzzle brain | `puzzle_brain.gd` | Generates, solves and explains circuits. |
 | Puzzle Lab | `room_4.tscn`, `puzzle_lab.gd` | The escape challenge: rounds, lives, timer, score, hints, power cells, game over and escape. |
-| Menu | `menu_room.tscn`, `menu.gd` | Learn/Escape, then Easy/Medium/Hard. Emits `chosen`. |
+| Menu | `menu_room.tscn`, `menu.gd` | Learn/Escape, then Easy/Medium/Hard. Emits `chosen`. Also holds the MUSIC and VOICE switches and saves them. |
 | Narrator | `narrator.gd`, `voice/` | Plays the recorded voice line for a sentence. Each file is named after the MD5 fingerprint of its sentence, so the code just calls `Narrator.say("...")`. |
 | Game | `main.tscn`, `game.gd` | The player and all the rooms. Moves the player between rooms with a fade, plays the music and owns the MENU button. |
 
-### Signals: how the pieces talk
+## Signals: how the pieces talk
 
 Each piece only knows about the pieces inside it, and announces changes with a signal:
 
@@ -104,7 +110,7 @@ Each piece only knows about the pieces inside it, and announces changes with a s
 - Menu: **menu** → `chosen("escape", "HARD")` → **game** moves the player to the lab and calls `start("HARD")`.
 - Escape: **puzzle lab** → `started` / `solved` → **game** switches the music.
 
-### The puzzle generator (`puzzle_brain.gd`)
+## The puzzle generator (`puzzle_brain.gd`)
 
 A logic circuit is a **tree**: the light is the root, gates are the branches and switches are the leaves. The generator builds random trees **recursively**:
 
@@ -121,13 +127,35 @@ A logic circuit is a **tree**: the light is the root, gates are the branches and
 
 `circuit_view.gd` lays the tree out on the desk: switches in the left column, each gate one column to the right of its furthest input and halfway between its inputs vertically, and the lamp on the far right.
 
-## What I made
+# List of classes/assets in the project
+
+| Class/asset | Source |
+|---|---|
+| `switch.gd`, `switch.tscn` | Self written |
+| `lamp.gd`, `lamp.tscn` | Self written |
+| `door.gd`, `door.tscn` | Self written |
+| `lab_room.gd`, `lab_room.tscn` | Self written |
+| `circuit_view.gd` | Self written |
+| `room.gd`, `room_1/2/3.tscn`, `room_xor/nand/nor.tscn` | Self written |
+| `puzzle_brain.gd` | Self written (design worked out with the AI assistant, see below) |
+| `puzzle_lab.gd`, `room_4.tscn` | Self written |
+| `menu.gd`, `menu_room.tscn` | Self written |
+| `narrator.gd` | Self written |
+| `game.gd` | Self written |
+| `main.tscn` | Modified from the Godó Hands starter scene in [xr26](https://github.com/skooter500/xr26) |
+| `hands/`, `assets/`, fingertip detection | From [xr26](https://github.com/skooter500/xr26) (Bryan Duggan, MIT licence) |
+| `addons/` (Godot XR Tools, OpenXR Vendors, hand pose detector) | From [xr26](https://github.com/skooter500/xr26) |
+| `sounds/` (effects and music) | Generated by the AI assistant with a Python script (simple tones and noise) |
+| `voice/` (narrator) | Generated by the AI assistant with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) |
+
+"Self written" means written for this project with the help of an AI assistant, as explained under What I learned. What I designed myself:
+
 
 - The game design: the escape-room story, the Learn/Escape structure, the room order, the rule for each room (for example the NOT room starting with the switch ON so that "light ON opens the door" works the same everywhere), the three puzzle types, lives, timer, hints, difficulty levels, and the layout and comfort decisions from testing in the headset.
-- The **puzzle generator design**, worked out together with the AI assistant in a brainstorming session (see the Reflection): treating a circuit as a tree, the random "stop early" rule, and generating puzzles and then checking them.
-- The scripts and scenes listed above (see the Reflection for how I built them).
+- The **puzzle generator design**, worked out together with the AI assistant in a brainstorming session (see What I am most proud of): treating a circuit as a tree, the random "stop early" rule, and generating puzzles and then checking them.
+- The scripts and scenes listed above (see What I learned for how I built them).
 
-## What I used from others
+# References
 
 - **Godó Hands** starter kit by Bryan Duggan: VR setup, hand tracking and fingertip detection (MIT licence). https://github.com/skooter500/xr26
 - **Godot XR Tools** and **Godot OpenXR Vendors** plugins, included in the starter kit.
@@ -135,23 +163,27 @@ A logic circuit is a **tree**: the light is the root, gates are the branches and
 - **Sound effects and music** (`sounds/`): made by the AI assistant with a Python script that builds them from simple tones and noise. I asked for a calm track for the menu and training and a tense one for the escape. No recorded or third-party audio is used.
 - **Narrator voice** (`voice/`): generated by the AI assistant with **eSpeak NG**, an open-source speech synthesiser (https://github.com/espeak-ng/espeak-ng).
 
-## Reflection
+# What I am most proud of in the assignment
 
-_(Draft: rewrite this in your own words.)_
+I am most proud of the endless puzzle generator and how it turns into learning: every circuit is new, the game shows the working gate by gate after each answer, and the puzzles you get wrong come back later as REVIEW rounds until you get them right.
+
+I'm proud of it because I helped design it instead of just being shown it. My lecturer suggested making a program that generates endless small puzzles, and the AI assistant and I worked out the design together. Realising that every circuit is a tree turned "infinite puzzles" into a simple recursive algorithm. When we tried building the trees to a fixed depth, I noticed every circuit came out perfectly even and looked nothing like exam questions, so I suggested letting a branch stop early at random. That is the "stop early" rule that gives lopsided circuits like `OR(AND(A, B), C)`. I also worked through examples by hand that came out unsolvable or too easy, which led to generating a circuit, checking it, and throwing it away if it isn't suitable. After playing it, I found the puzzles too easy, which led to the flip limit, the minimum number of gates per level and the one-try Predict.
+
+# What I learned
 
 I had never used Godot before this project, so I used an AI assistant as a tutor to learn it step by step, and to help me write the code and build files from my designs, like the lab room. I designed the game, decided every rule and change, and tested every build in the headset, noting what felt wrong (puzzles that were too easy, accidental button presses, a lurch when changing rooms) and getting it fixed until it felt right.
 
 The first big hurdle was getting a build onto the headset at all: my laptop's integrated graphics card cannot run Quest Link, so I learned to export Android builds and deploy them over USB instead.
 
-What I learned most was how Godot projects are structured: scenes as reusable building blocks, nodes in a tree, and signals as a clean way for objects to talk without knowing about each other. The most interesting part was the puzzle generator, because I helped design it instead of just being shown it. My lecturer suggested making a program that generates endless small puzzles, and the AI assistant and I worked out the design together. Realising that every circuit is a tree turned "infinite puzzles" into a simple recursive algorithm. When we tried building the trees to a fixed depth, I noticed every circuit came out perfectly even and looked nothing like exam questions, so I suggested letting a branch stop early at random. That is the "stop early" rule that gives lopsided circuits like `OR(AND(A, B), C)`. I also worked through examples by hand that came out unsolvable or too easy, which led to generating a circuit, checking it, and throwing it away if it isn't suitable. After playing it, I found the puzzles too easy, which led to the flip limit, the minimum number of gates per level and the one-try Predict.
+I learned how Godot projects are structured: scenes as reusable building blocks, nodes in a tree, and signals as a clean way for objects to talk without knowing about each other.
 
 Testing in VR taught me things I would never have found on a screen: a hand resting near a button presses it, a sudden jump between rooms feels like falling, and buttons at the edge of the desk need to be out of the way of resting hands.
 
-I changed one thing from my proposal: instead of dragging gates into empty slots, the challenge uses generated circuits with Predict, Light it up and Truth table rounds, because that gave endless practice instead of a fixed set of puzzles. If I had more time, I would add the gate-placing puzzles, circuits where one switch feeds two gates, and recorded voice lines.
+I changed one thing from my proposal: instead of dragging gates into empty slots, the challenge uses generated circuits with Predict, Light it up and Truth table rounds, because that gave endless practice instead of a fixed set of puzzles. If I had more time, I would add the gate-placing puzzles, circuits where one switch feeds two gates, and a more natural-sounding narrator voice.
 
 ---
 
-## Original proposal
+# Proposal submitted earlier
 
 I want to build an educational VR escape room game that teaches players how logic gates work. The player is trapped in a futuristic laboratory and must solve puzzles using AND, OR and NOT gates to unlock doors and eventually escape.
 
