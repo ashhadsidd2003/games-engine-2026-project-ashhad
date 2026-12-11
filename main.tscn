@@ -18,6 +18,11 @@
 [ext_resource type="PackedScene" path="res://room_2.tscn" id="17_cegan"]
 [ext_resource type="PackedScene" uid="uid://b4ysuy43poobf" path="res://addons/godot-xr-tools/functions/function_pickup.tscn" id="18_0rl1p"]
 [ext_resource type="PackedScene" path="res://room_3.tscn" id="18_82xsv"]
+[ext_resource type="PackedScene" path="res://room_4.tscn" id="19_cegan"]
+[ext_resource type="PackedScene" path="res://room_xor.tscn" id="20_xor"]
+[ext_resource type="PackedScene" path="res://room_nand.tscn" id="21_nand"]
+[ext_resource type="PackedScene" path="res://room_nor.tscn" id="22_nor"]
+[ext_resource type="PackedScene" path="res://menu_room.tscn" id="23_menu"]
 
 [sub_resource type="Resource" id="Resource_c8e3v"]
 script = ExtResource("11_xuqvo")
@@ -353,6 +358,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 
 [node name="Room3" parent="." unique_id=1698611183 instance=ExtResource("18_82xsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
+
+[node name="Room4" parent="." unique_id=127733543 instance=ExtResource("19_cegan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 0)
+
+[node name="RoomXOR" parent="." instance=ExtResource("20_xor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
+
+[node name="RoomNAND" parent="." instance=ExtResource("21_nand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 0)
+
+[node name="RoomNOR" parent="." instance=ExtResource("22_nor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 0)
+
+[node name="Menu" parent="." instance=ExtResource("23_menu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 0)
 
 [connection signal="pose_ended" from="XROrigin3D/left/HandPoseDetector" to="XROrigin3D/left" method="_on_hand_pose_detector_pose_ended"]
 [connection signal="pose_started" from="XROrigin3D/left/HandPoseDetector" to="XROrigin3D/left" method="_on_hand_pose_detector_pose_started"]

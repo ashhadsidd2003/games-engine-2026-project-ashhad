@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 [audio]
 
 buses/default_bus_layout="uid://5u6eb38bx5ob"
+general/text_to_speech=true
 driver/enable_input=true
 
 [autoload]
